@@ -1,0 +1,35 @@
+{
+    "transactions": [
+        {
+            "date": "2026-11-13 17:58",
+            "category": "salary",
+            "amount": 10000.0,
+            "description": "working as a cashier",
+            "t_type": "Income"
+        },
+        {
+            "date": "2026-11-15 23:39",
+            "category": "salary",
+            "amount": 250.0,
+            "description": "7 hour shift",
+            "t_type": "Income"
+        }
+    ],
+    "goals": [
+        {
+            "Name": "Unnamed goal",
+            "Target Amount": 0.0,
+            "Current Saved": 0.0
+        },
+        {
+            "Name": "Unnamed goal",
+            "Target Amount": 0.0,
+            "Current Saved": 0.0
+        },
+        {
+            "Name": "New Car",
+            "Target Amount": 5000.0,
+            "Current Saved": 0.0
+        }
+    ]
+}
