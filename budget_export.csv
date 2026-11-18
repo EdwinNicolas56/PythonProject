@@ -1,3 +1,8 @@
 Date,Category,Amount,Description,Type
-2026-11-13 17:58,salary,10000.0,working as a cashier,Income
-2026-11-15 23:39,salary,250.0,7 hour shift,Income
+2026-11-17 11:36,salary,910.07,weekly paycheck,Income
+2026-11-17 11:39,Rent,500.0,monthly apartment rent,Expenses
+2026-11-18 13:05,Freelance,20.0,example,Income
+2026-11-18 13:05,entertainment,50.0,movies,Expenses
+2026-11-18 13:06,salary,300.0,example,Income
+2026-11-18 13:25,utilities,300.0,movies,Expenses
+2026-11-18 13:38,work,200.0,publix,Income

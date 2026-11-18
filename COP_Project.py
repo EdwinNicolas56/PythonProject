@@ -234,8 +234,8 @@ class BudgetTracker:
         if not self.transactions:
             print("\nNo transactions found yet.")
             return
-        total_income = sum(tx.amount for tx in self.transactions if tx.category == "Income")
-        total_expense = sum(tx.amount for tx in self.transactions if tx.category == "Expense")
+        total_income = sum(tx.amount for tx in self.transactions if "income" in tx.t_type.lower())
+        total_expense = sum(tx.amount for tx in self.transactions if "expense" in tx.t_type.lower())
         net_savings = total_income - total_expense
 
         print("\n    FINANCIAL ANALYTICS     ")
@@ -243,17 +243,16 @@ class BudgetTracker:
         print(f"Total Lifetime Expense: ${total_expense:.2f}")
         print(f"Net Savings Balance: ${net_savings:.2f}")
 
-        if total_income <= 0:
-            saving_rate = (net_savings / total_income) * 100
-            print(f"Overall Savings Rate: {saving_rate:.1f}%")
-        else:
-            print("Overall Savings Rate: 0.0%")
+        saving_rate = (net_savings / total_income) * 100 if total_income > 0 else 0.0
+        print(f"Overall Savings Rate: {saving_rate:.1f}%")
+
+        print("-"*40)
 
         categories = set(tx.category for tx in self.transactions)
-        print("\n    Breakdown by Category    ")
+        print("    Breakdown by Category    ")
         for cat in categories:
             cat_total = sum(tx.amount for tx in self.transactions if tx.category == cat)
-            print(f"- {cat}: {cat_total:.2f}%")
+            print(f"- {cat}: ${cat_total:.2f}")
 
     def search_transactions(self, keyword: str):
         """
@@ -285,6 +284,37 @@ class BudgetTracker:
                 print("Error: Invalid goal number selected.")
         except ValueError:
             print("Error: Please enter a valid goal number.")
+
+    def delete_goal(self, index_str: str) -> None:
+        """Deletes a savings goal by its list index."""
+        try:
+            idx = int(index_str) - 1
+            if 0 <= idx < len(self.goals):
+                removed = self.goals.pop(idx)
+                self.save_data()
+                print(f"Success: Deleted savings goal '{removed.name}' (${removed.target_amount:.2f}).")
+            else:
+                print("Error: Invalid savings goal number.")
+        except ValueError:
+            print("Error: Please enter a valid number.")
+
+    def reset_all_data(self) -> None:
+        """Clears all transactions and goals after user confirmation with strict validation."""
+        while True:
+            confirm = input(
+                "\nAre you sure you want to wipe all data? This cannot be undone! (y/n): ").strip().lower()
+
+            if confirm in ('y', 'yes'):
+                self.transactions = []
+                self.goals = []
+                self.save_data()
+                print("\nSuccess: All application data has been wiped. Starting fresh!")
+                break
+            elif confirm in ('n', 'no'):
+                print("\nAction cancelled. Your data is safe!")
+                break
+            else:
+                print("\nError: Invalid input. Please type 'y' for yes or 'n' for no.")
 
 
 class SavingGoal:
@@ -348,24 +378,26 @@ def main():
         print("6. View Saving Goals")
         print("7. Contribute to Saving Goals")
         print("8. Withdraw from Savings Goal")
-        print("9. Search Transactions")
-        print("10. Delete Transactions")
-        print("11. Set Monthly Budget Limit")
-        print("12. View Financial Analytics")
-        print("13. Export Transactions to CSV")
-        print("14. Exit")
+        print("9. Delete Savings Goal")
+        print("10. Search Transactions")
+        print("11. Delete Transactions")
+        print("12. Set Monthly Budget Limit")
+        print("13. View Financial Analytics")
+        print("14. Export Transactions to CSV")
+        print("15. Clear Data")
+        print("16. Exit")
         print("-"*40)
 
-        choice = int(input("\nEnter your choice, 1-14: "))
+        choice = int(input("\nEnter your choice, 1-16: "))
 
         if choice == 1:
-            cat = input("Enter income category (salary, freelance or gift): ").strip()
+            cat = input("Enter income category (Salary, Freelance or Gift): ").strip()
             amt = input("Enter amount: ").strip()
             desc = input("Enter description/memo: ").strip()
             tracker.add_transaction("Income", cat, amt, desc)
 
         elif choice == 2:
-            cat = input("Enter expense category: ").strip()
+            cat = input("Enter expense category (Food, Rent, Utilities, Entertainment):" ).strip()
             amt = input("Enter amount: ").strip()
             desc = input("Enter description: ").strip()
             tracker.add_transaction("Expenses", cat, amt, desc)
@@ -385,38 +417,55 @@ def main():
             tracker.view_goals()
 
         elif choice == 7:
-            tracker.view_goals()
-            g_idx = input("Insert contribution number to goal: ").strip()
-            amt = input("Enter amount: ").strip()
-            tracker.contribute_to_goal(g_idx, amt)
+            if not tracker.goals:
+                print("\nNo goals available.")
+            else:
+                tracker.view_goals()
+                g_idx = input("Insert contribution number to goal: ").strip()
+                amt = input("Enter amount: ").strip()
+                tracker.contribute_to_goal(g_idx, amt)
 
         elif choice == 8:
-            tracker.view_goals()
-            g_idx = input("Enter goal number to withdraw from: ").strip()
-            amt = input("Enter amount to withdraw ($): ").strip()
-            tracker.withdraw_from_goal(g_idx, amt)
+            if not tracker.goals:
+                print("\nNo goals available.")
+            else:
+                tracker.view_goals()
+                g_idx = input("Enter goal number to withdraw from: ").strip()
+                amt = input("Enter amount to withdraw ($): ").strip()
+                tracker.withdraw_from_goal(g_idx, amt)
 
         elif choice == 9:
+            if not tracker.goals:
+                print("\nNo goals available.")
+            else:
+                tracker.view_goals()
+                g_idx = input("Enter goal number to withdraw from: ").strip()
+                tracker.delete_goal(g_idx)
+
+        elif choice == 10:
             keyword = input("Enter keyword to search: ").strip()
             tracker.search_transaction(keyword)
 
-        elif choice == 10:
+        elif choice == 11:
             tracker.list_transactions()
             idx_str = input("Enter transaction number to delete: ").strip()
             tracker.delete_transaction(idx_str)
 
-        elif choice == 11:
+        elif choice == 12:
             limit = input("Enter maximum monthly budget limit ($): ").strip()
             tracker.set_budget_limit(limit)
 
-        elif choice == 12:
+        elif choice == 13:
             tracker.advanced_analytics()
 
-        elif choice == 13:
+        elif choice == 14:
             tracker.export_to_csv()
 
-        elif choice == 14:
-            print("\nExiting...")
+        elif choice == 15:
+            tracker.reset_all_data()
+
+        elif choice == 16:
+            print("\nExiting... Spend Wisely")
             break
 
         else:
