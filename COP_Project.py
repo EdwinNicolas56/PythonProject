@@ -388,7 +388,16 @@ def main():
         print("16. Exit")
         print("-"*40)
 
-        choice = int(input("\nEnter your choice, 1-16: "))
+        raw_choice = input("Enter your choice (1-16): ").strip()
+
+        try:
+            choice = int(raw_choice)
+        except ValueError:
+            print("Error: Please enter a valid number for choice.")
+            continue
+        if choice <1 or choice >16:
+            print("Error: Please enter a number between 1 and 16.")
+            continue
 
         if choice == 1:
             cat = input("Enter income category (Salary, Freelance or Gift): ").strip()
@@ -421,8 +430,8 @@ def main():
                 print("\nNo goals available.")
             else:
                 tracker.view_goals()
-                g_idx = input("Insert contribution number to goal: ").strip()
-                amt = input("Enter amount: ").strip()
+                g_idx = input("Enter goal number: ").strip()
+                amt = input("Enter amount to contribute: ").strip()
                 tracker.contribute_to_goal(g_idx, amt)
 
         elif choice == 8:
@@ -468,8 +477,6 @@ def main():
             print("\nExiting... Spend Wisely")
             break
 
-        else:
-            print("\nInvalid choice. Please try again.")
 
 if __name__ == "__main__":
     main()
